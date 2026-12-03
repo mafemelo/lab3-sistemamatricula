@@ -1,0 +1,14 @@
+# Java / Maven
+backend/target/
+*.class
+# Node
+node_modules/
+frontend/dist/
+# IDE
+.idea/
+.vscode/
+*.iml
+# Segredos
+.env
+.env.local
+backend/src/main/resources/application-local.properties
