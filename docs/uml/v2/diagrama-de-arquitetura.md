@@ -1,43 +1,54 @@
 # Diagrama de Arquitetura — v2
 
-> Arquitetura em camadas: React (Vite) → API REST Spring Boot → MongoDB Atlas.
+> Arquitetura em camadas: React (Vite) → API REST Spring Boot (security → controller → service → repository) → MongoDB Atlas.
 > Imagem exportada: `diagrama-de-arquitetura.png`.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph FRONT["Front-end · React + Vite (porta 5173)"]
-        direction TB
-        LOGIN[Login]
-        PA[Tela do Aluno<br/>Minha paleta]
-        PP[Tela do Professor<br/>Minhas turmas]
-        PS[Tela da Secretaria<br/>Semestre e cadastros]
-        API[api.js<br/>fetch + token Bearer]
+        direction LR
+        LOGIN["pages/Login"]
+        PA["pages/aluno/AlunoHome"]
+        PP["pages/professor/ProfessorHome"]
+        PS["pages/secretaria<br/>SecretariaHome · Semestre · Crud"]
+        API["api.js · auth.jsx<br/>fetch + token Bearer"]
         LOGIN --> API
         PA --> API
         PP --> API
         PS --> API
     end
 
-    subgraph BACK["Back-end · Spring Boot 4 / Java 25 (porta 8080)"]
+    subgraph BACK["Back-end · Spring Boot 4 / Java 25 (porta 8080) · br.pucminas.prisma"]
         direction TB
-        SEG["security<br/>TokenAuthFilter · TokenService<br/>SecurityConfig · BCrypt"]
+        APP["PrismaApplication"]
+        SEG["security<br/>TokenAuthFilter · TokenService · UsuarioAutenticado"]
+        CFG["config<br/>SecurityConfig · DataSeeder"]
         CTRL["controller<br/>AuthController · AlunoController<br/>ProfessorController · SecretariaController"]
-        SERV["service<br/>AuthService · MatriculaService · CurriculoService<br/>DisciplinaService · CursoService · UsuarioService · CobrancaService"]
-        REPO["repository<br/>Spring Data MongoDB"]
-        MODEL["model<br/>Usuario, Aluno, Professor, Secretaria, Curso,<br/>Disciplina, Curriculo, Matricula, Cobranca"]
-        INT["integration<br/>SistemaCobrancas (interface)<br/>SistemaCobrancasSimulado"]
-        SEG --> CTRL --> SERV --> REPO
+        DTO["dto<br/>LoginRequest · LoginResponse · AlunoForm · ProfessorForm · UsuarioDTO<br/>MatriculaRequest · MatriculaDTO · CurriculoRequest · CurriculoDTO<br/>DisciplinaDTO · TurmaDTO · AlunoNaTurmaDTO · CobrancaDTO · ResultadoEncerramento"]
+        EXC["exception<br/>RegraNegocioException · RecursoNaoEncontradoException · TratadorDeErros"]
+        SERV["service<br/>AuthService · MatriculaService · CurriculoService · DisciplinaService<br/>CursoService · UsuarioService · CobrancaService"]
+        INT["integration<br/>SistemaCobrancas (interface) · SistemaCobrancasSimulado"]
+        REPO["repository (Spring Data MongoDB)<br/>AlunoRepository · ProfessorRepository · SecretariaRepository · CursoRepository<br/>DisciplinaRepository · CurriculoRepository · MatriculaRepository · CobrancaRepository"]
+        MODEL["model — ver diagrama de classes<br/>Usuario · Aluno · Professor · Secretaria · Curso · Disciplina · Curriculo<br/>PeriodoMatricula · Matricula · Cobranca · ItemCobranca · enums"]
+        CFG -.-> SEG
+        SEG --> CTRL
+        CTRL --> SERV
+        CTRL -.-> DTO
+        SERV -.-> EXC
         SERV --> INT
+        SERV --> REPO
         REPO -.-> MODEL
     end
 
-    DB[("MongoDB Atlas<br/>alunos · professores · secretaria · cursos<br/>disciplinas · curriculos · matriculas · cobrancas")]
-    COB["Sistema de Cobranças<br/>(externo)"]
+    DB[("MongoDB Atlas · banco prisma<br/>alunos · professores · secretaria · cursos<br/>disciplinas · curriculos · matriculas · cobrancas")]
+    COB["Sistema de Cobranças (externo)"]
 
     API -- "HTTP/JSON /api/**" --> SEG
     REPO --> DB
     INT -. "notificação" .-> COB
 ```
+
+> Todas as classes do back-end aparecem neste diagrama, no pacote em que estão no código. As classes de domínio (`model`) estão detalhadas no [diagrama de classes](diagrama-de-classes.md).
 
 ## Endpoints da API
 

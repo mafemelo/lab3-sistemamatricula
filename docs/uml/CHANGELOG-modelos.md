@@ -13,7 +13,8 @@ As duas versões estão no repositório: `docs/uml/v1` (início) e `docs/uml/v2`
 | 6 | `Curriculo` ganhou `ofereceDisciplina()` e `dataGeracao` | Validar se a disciplina pertence ao semestre e identificar o semestre atual |
 | 7 | `Curso` ganhou `descricao` e `cor` | Identidade visual de cada curso na interface |
 | 8 | Casos de uso: novo UC15 (Acompanhar cobranças) e inclusão de "Promover alternativas" no UC13 | A secretaria precisa conferir as cobranças; a regra das alternativas acontece no encerramento |
-| 9 | Novo diagrama de arquitetura | Documenta as camadas (controller → service → repository) e a integração com o MongoDB Atlas |
+| 9 | Novo diagrama de arquitetura listando todas as classes por pacote | Documenta as camadas (security → controller → service → repository) e a integração com o MongoDB Atlas |
+
 
 ## Decisões de projeto (premissas)
 
