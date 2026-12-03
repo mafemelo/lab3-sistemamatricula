@@ -5,7 +5,7 @@
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
 
     class Usuario {
         <<abstract>>
